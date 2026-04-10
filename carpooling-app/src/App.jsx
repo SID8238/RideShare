@@ -15,29 +15,34 @@ import ChatSupport from './components/ChatSupport'
 import './App.css'
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState('home')
-  const [userLogged, setUserLogged] = useState(false)
-  const [showAddMemberModal, setShowAddMemberModal] = useState(false)
-  const [showLoginModal, setShowLoginModal] = useState(false)
-  const [searchQuery, setSearchQuery] = useState(null)
+  // Application State
+  const [currentPage, setCurrentPage] = useState('home') // Tracks the currently active page view
+  const [userLogged, setUserLogged] = useState(false) // Tracks if a user is currently authenticated
+  const [showAddMemberModal, setShowAddMemberModal] = useState(false) // Controls visibility of Signup modal
+  const [showLoginModal, setShowLoginModal] = useState(false) // Controls visibility of Login modal
+  const [searchQuery, setSearchQuery] = useState(null) // Stores current search context to filter rides
 
+  // Event handler for routing between components manually
   const handleNavigation = (page) => {
     setCurrentPage(page)
-    window.scrollTo(0, 0)
+    window.scrollTo(0, 0) // Scroll to top on new page load
+    
     // Clear search query if navigating back to home directly
     if (page === 'home') {
       setSearchQuery(null)
     }
   }
 
+  // Event handler to wipe authentication locally
   const handleLogout = () => {
-    setUserLogged(false)
-    setCurrentPage('home')
+    setUserLogged(false) // De-authenticate user
+    setCurrentPage('home') // Always dump user to homepage on logout
   }
 
+  // Event handler for passing search queries from 'SearchRides' component to the 'RidesList' view
   const handleSearch = (query) => {
-    setSearchQuery(query)
-    handleNavigation('search')
+    setSearchQuery(query) // Save the parameters (Date, Passengers, From, To)
+    handleNavigation('search') // Automatically swap the active view to search list
   }
 
   return (

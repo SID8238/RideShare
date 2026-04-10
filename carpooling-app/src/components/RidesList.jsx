@@ -67,31 +67,40 @@ const mockRides = [
 ]
 
 export default function RidesList({ searchQuery }) {
-  // Get user posted rides from localStorage
+  // Retrieve custom rides created by the user from localStorage and append them to mock database
   const userRides = JSON.parse(localStorage.getItem('userRides') || '[]')
-  const allRides = [...mockRides, ...userRides]
+  const allRides = [...mockRides, ...userRides] // Combine static mock data with user-generated database
   
-  const [rides, setRides] = useState(allRides)
-  const [selectedRide, setSelectedRide] = useState(null)
-  const [sortBy, setSortBy] = useState('price')
-  const [filterRating, setFilterRating] = useState(0)
+  // Component State
+  const [rides, setRides] = useState(allRides) // Master reference array of rides
+  const [selectedRide, setSelectedRide] = useState(null) // Tracks the ride currently opened into Detail View
+  const [sortBy, setSortBy] = useState('price') // State for active sorting mode ('price', 'rating', 'time')
+  const [filterRating, setFilterRating] = useState(0) // State for active rating filter threshold
 
+  // Dynamically compute the list of visible rides based on current filters and search queries
   const filteredRides = rides
+    // 1. Filter by minimum user rating threshold
     .filter(ride => ride.rating >= filterRating)
+    // 2. Process search queries passed from SearchRides component
     .filter(ride => {
+      // If no query was passed via props, display all available matches
       if (!searchQuery) return true
       
+      // Perform case-insensitive string matching logic for destination/departure routing
       const fromMatch = !searchQuery.from || ride.from.toLowerCase().includes(searchQuery.from.toLowerCase())
       const toMatch = !searchQuery.to || ride.to.toLowerCase().includes(searchQuery.to.toLowerCase())
+      // Perform direct equality checks for date and available seats
       const dateMatch = !searchQuery.date || ride.date === searchQuery.date
       const passengersMatch = !searchQuery.passengers || ride.seats >= parseInt(searchQuery.passengers)
       
+      // Ride must satisfy all active search conditions to be rendered
       return fromMatch && toMatch && dateMatch && passengersMatch
     })
+    // 3. Sort the final filtered array based on the active Sort property state
     .sort((a, b) => {
-      if (sortBy === 'price') return a.price - b.price
-      if (sortBy === 'rating') return b.rating - a.rating
-      if (sortBy === 'time') return a.time.localeCompare(b.time)
+      if (sortBy === 'price') return a.price - b.price // Ascending (cheapest first)
+      if (sortBy === 'rating') return b.rating - a.rating // Descending (highest rating first)
+      if (sortBy === 'time') return a.time.localeCompare(b.time) // Chronological order
       return 0
     })
 

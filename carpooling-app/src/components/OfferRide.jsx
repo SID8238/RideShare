@@ -3,6 +3,7 @@ import { MapPin, Calendar, Clock, Users, DollarSign, AlertCircle, CheckCircle } 
 import './OfferRide.css'
 
 export default function OfferRide() {
+  // Complex local state mapping to every input field in the massive offer ride form
   const [formData, setFormData] = useState({
     from: '',
     to: '',
@@ -18,13 +19,16 @@ export default function OfferRide() {
     allowMusic: true,
     smoking: false,
     driver: 'You',
-    image: '👤'
+    image: '👤' // Default placeholder driver avatar
   })
 
+  // State to track form validation errors before submission
   const [errors, setErrors] = useState({})
+  // UI states for loading and success feedback
   const [submitted, setSubmitted] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
 
+  // Validates every strictly required property in the form
   const validateForm = () => {
     const newErrors = {}
     if (!formData.from.trim()) newErrors.from = 'Departure city is required'
@@ -36,6 +40,7 @@ export default function OfferRide() {
     if (!formData.carColor.trim()) newErrors.carColor = 'Car color is required'
     if (!formData.carLicense.trim()) newErrors.carLicense = 'License plate is required'
     
+    // Custom check to ensure drivers cannot schedule rides in the past
     const selectedDate = new Date(formData.date)
     const today = new Date()
     today.setHours(0, 0, 0, 0)
@@ -44,12 +49,14 @@ export default function OfferRide() {
     return newErrors
   }
 
+  // Global property updater for both text inputs and checkboxes
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
     setFormData(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }))
+    // Clear the specific error field dynamically as the user types a correction
     if (errors[name]) {
       setErrors(prev => ({
         ...prev,
@@ -58,23 +65,28 @@ export default function OfferRide() {
     }
   }
 
+  // Final submission logic when clicking 'Post Your Ride'
   const handleSubmit = (e) => {
     e.preventDefault()
-    const newErrors = validateForm()
     
+    // Stop the submission directly if any inputs fail the validation check
+    const newErrors = validateForm()
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
       return
     }
 
     try {
+      // 1. Fetch any previous mock rides created by the user from browser storage
       const existingRides = JSON.parse(localStorage.getItem('userRides') || '[]')
+      
+      // 2. Synthesize the form data into a strictly structured object matching the global 'allRides' schema
       const newRide = {
         ...formData,
-        id: Date.now(),
-        rating: 5.0,
+        id: Date.now(), // Generate unique ID timestamp
+        rating: 5.0, // Instantly set perfect test rating
         reviews: 0,
-        verified: true,
+        verified: true, // Display verified badge
         seats: parseInt(formData.seats),
         price: parseFloat(formData.price),
         car: `${formData.carModel}, ${formData.carColor}`,
@@ -84,29 +96,20 @@ export default function OfferRide() {
         createdAt: new Date().toISOString()
       }
       
+      // 3. Save the payload back into storage so Searches can find it
       existingRides.push(newRide)
       localStorage.setItem('userRides', JSON.stringify(existingRides))
       
+      // Trigger UI Success Banners
       setSubmitted(true)
       setSuccessMessage(`Ride from ${formData.from} to ${formData.to} posted successfully! 🎉`)
       
+      // Allow 2 seconds before wiping the form slate clean for the next entry
       setTimeout(() => {
         setFormData({
-          from: '',
-          to: '',
-          date: '',
-          departureTime: '',
-          seats: '4',
-          price: '',
-          carModel: '',
-          carColor: '',
-          carLicense: '',
-          description: '',
-          acceptPets: false,
-          allowMusic: true,
-          smoking: false,
-          driver: 'You',
-          image: '👤'
+          from: '', to: '', date: '', departureTime: '', seats: '4', price: '',
+          carModel: '', carColor: '', carLicense: '', description: '',
+          acceptPets: false, allowMusic: true, smoking: false, driver: 'You', image: '👤'
         })
         setSubmitted(false)
         setSuccessMessage('')

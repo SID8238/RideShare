@@ -3,6 +3,7 @@ import { MapPin, Calendar } from 'lucide-react'
 import './SearchRides.css'
 
 export default function SearchRides({ onSearch }) {
+  // Local state to manage exactly what the user is typing into the form
   const [formData, setFormData] = useState({
     from: '',
     to: '',
@@ -10,6 +11,7 @@ export default function SearchRides({ onSearch }) {
     passengers: '1'
   })
 
+  // Global event handler to update the correct state property whenever ANY input changes
   const handleChange = (e) => {
     const { name, value } = e.target
     setFormData(prev => ({
@@ -18,6 +20,7 @@ export default function SearchRides({ onSearch }) {
     }))
   }
 
+  // Quality of Life Feature: Swaps "From" and "To" input values with each other
   const handleSwap = () => {
     setFormData(prev => ({
       ...prev,
@@ -26,8 +29,12 @@ export default function SearchRides({ onSearch }) {
     }))
   }
 
+  // Triggers when the user hits the Search button to find rides
   const handleSearch = (e) => {
-    e.preventDefault()
+    e.preventDefault() // Prevents the browser from instantly reloading the page on submit
+    
+    // Safely emit the search event parameters upwards to App.jsx
+    // so it can tell RidesList.jsx exactly what to filter
     if (onSearch) {
       onSearch(formData)
     }
